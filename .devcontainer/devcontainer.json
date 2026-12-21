@@ -3,9 +3,9 @@
 // Licensed under the MIT License. See LICENSE in the repository root for details.
 
 // Advanced classroom environment for web development (AI assistance, ESLint,
-// Vitest, Playwright). Extends ghcr.io/majikmate/devcontainer-base:2 (see
-// .devcontainer/Dockerfile). Formatting (Prettier, standard style, Tailwind CSS
-// class sorting) comes from the base image.
+// Vitest, Playwright, Docker). Extends ghcr.io/majikmate/devcontainer-base:2
+// (see .devcontainer/Dockerfile). Formatting (Prettier, standard style,
+// Tailwind CSS class sorting) comes from the base image.
 // Documentation: https://github.com/majikmate/devcontainer-classroom-web-advanced#readme
 {
   "name": "Classroom Advanced Environment",

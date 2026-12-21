@@ -1,7 +1,7 @@
 # devcontainer-classroom-web-advanced
 
 The classroom image for advanced web development, with AI assistance, ESLint,
-Vitest and Playwright.
+Vitest, Playwright and Docker.
 
 **Image:** `ghcr.io/majikmate/devcontainer-classroom-web-advanced:2` ·
 linux/amd64, linux/arm64 ·
@@ -17,7 +17,7 @@ devcontainer-core:1                            22:17   Debian 13, devcon, user d
 ├── devcontainer-base:2                        23:17   + go, build-tools, node, deno, prettier
 │   ├── devcontainer-dev:2                     23:57   + github-cli
 │   ├── devcontainer-classroom-web:2           00:07   + html-validate, classroom settings, AI off
-│   └── devcontainer-classroom-web-advanced:2  00:17   + playwright-deps, html-validate, AI on
+│   └── devcontainer-classroom-web-advanced:2  00:17   + playwright-deps, html-validate, docker, AI on
 └── devcontainer-classroom-exam-ts:2           23:47   + deno, AI and coding assistance off
 ```
 
@@ -55,9 +55,40 @@ Add `.devcontainer/devcontainer.json` to the assignment (template) repository:
 | (devcontainer-base) | Debian 13, user `dev`, zsh, SSH server; Go, Node.js with npm, Deno, Prettier with Tailwind CSS class sorting | see [base](https://github.com/majikmate/devcontainer-base#content) |
 | `playwright-deps` | native libraries of the Playwright browsers Chromium, Firefox and WebKit | Debian packages of the Debian release ([`debianPin`](https://github.com/majikmate/devcontainer-core/blob/main/pkg/layers/os.go#L31-L34)) |
 | `html-validate` | VS Code extension HTML-validate (offline HTML5 validator) and the global configuration `/.htmlvalidate.json` | newest extension release from the Marketplace |
+| `docker` | Docker Engine with Buildx and Compose in the container (see [Docker](#docker)) | newest Debian packages of Docker from `download.docker.com` |
 
 Playwright itself is installed in each project
 (`npm install -D @playwright/test`).
+
+## Docker
+
+The image has Docker Engine with Buildx and Compose (Docker-in-Docker): each
+container has its own engine. The engine needs privileged mode, so it starts
+only when the assignment asks for it. An assignment that uses Docker adds one
+line to its `.devcontainer/devcontainer.json`:
+
+```jsonc
+{
+  "name": "Classroom Advanced",
+  "image": "ghcr.io/majikmate/devcontainer-classroom-web-advanced:2",
+  "privileged": true,
+}
+```
+
+- **Without this line** the container is the same as before, and Docker does
+  not start (`docker` commands answer that they cannot connect to the engine).
+- **With this line** the engine starts with the container. The user `dev` uses
+  it without `sudo`: `docker build`, `docker run`, `docker compose`. Ports that
+  a container publishes (`docker run -p 8080:80 …`) are forwarded by VS Code
+  like other ports of the container.
+- **Data:** images, containers and volumes of the engine are in a volume of
+  the container at `/var/lib/docker`, so they stay after a rebuild.
+- **Devspaces** refuses privileged mode while the host access checks are on.
+  The student runs **Turn Off Host Access Checks…** once in the menu of the
+  devspace in the view Docker Hosts, only for an assignment that uses Docker.
+  GitHub Codespaces and the Dev Containers extension accept privileged mode.
+- **Log of the engine:** `/var/log/dockerd.log`. `sudo devcon docker-start`
+  starts the engine again.
 
 ## VS Code
 

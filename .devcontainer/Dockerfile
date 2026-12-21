@@ -3,7 +3,7 @@
 # Licensed under the MIT License. See LICENSE in the repository root for details.
 
 # devcontainer-classroom-web-advanced: the base image plus the native
-# libraries of the Playwright browsers and the HTML validator.
+# libraries of the Playwright browsers, the HTML validator and Docker.
 #
 # The layer tool devcon of devcontainer-core installs every layer.
 # Layers and their arguments: https://github.com/majikmate/devcontainer-core/blob/main/docs/layers.md
@@ -17,3 +17,8 @@ RUN devcon install playwright-deps
 # html-validate: VS Code extension HTML-validate (offline HTML5 validator) and
 # the global configuration /.htmlvalidate.json, which fits Prettier
 RUN devcon install html-validate
+
+# docker: Docker Engine with Buildx and Compose in the container
+# (Docker-in-Docker). It starts only in a privileged container: an assignment
+# that uses Docker sets "privileged": true in its devcontainer.json
+RUN devcon install docker
